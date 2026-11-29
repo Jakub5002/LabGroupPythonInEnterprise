@@ -82,3 +82,18 @@ function does no plotting or I/O. All statistics describe this window only.
         "calibration_applied": calibration["enabled"],
         "calibration": calibration.copy(),
     }
+
+
+class SeriesWindows:
+    """Osobne, ograniczone okno dla każdej serii (room, sensor_id, metric)."""
+    def __init__(self, size: int):
+        self.size = size
+        self.windows = {}
+
+    def add(self, reading: dict) -> tuple:
+        key = (reading["room"], reading["sensor_id"], reading["metric"])
+        self.windows.setdefault(key, deque(maxlen=self.size)).append(reading.copy())
+        return key
+
+    def window(self, key: tuple) -> list[dict]:
+        return [r.copy() for r in self.windows[key]]

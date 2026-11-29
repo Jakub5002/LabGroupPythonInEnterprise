@@ -14,6 +14,8 @@ from simulation import simulate_sensors
 from streaming import build_snapshot, rolling_windows, select_calibrated
 from trend_analysis import add_trends
 from visualisation_config import DEFAULTS
+from calibration import calibrate_reading
+from streaming import build_snapshot, rolling_windows, select_calibrated, SeriesWindows
 
 LOGGER = logging.getLogger(__name__)
 
@@ -40,6 +42,26 @@ def run_simulation(config: dict) -> Path:
     identity = tuple(config["selection"][k] for k in ("room", "sensor_id", "metric"))
     selected_sensor = next(sensor for sensor in config["simulation"]["sensors"]
                            if tuple(sensor[k] for k in ("room", "sensor_id", "metric")) == identity)
+    
+    size = config["stream"]["window_size"]
+    all_series = SeriesWindows(size)
+    NO_CAL = {"enabled": False, "scale": 1.0, "offset": 0.0}
+    intervals = {(s["room"], s["sensor_id"], s["metric"]): s["interval_seconds"]
+                 for s in config["simulation"]["sensors"]}
+
+    def publish_series(key):
+        """Osobny latest.<stacja>.<metryka>.json w tym samym formacie co latest.json."""
+        room, sensor_id, metric = key
+        cal = config["calibration"] if key == identity else NO_CAL
+        selection = {"room": room, "sensor_id": sensor_id, "metric": metric}
+        doc = add_trends(build_snapshot(all_series.window(key), selection, cal, size),
+                         view["moving_average_samples"])
+        doc.update(schema_version=1, source_mode="simulation", status=status,
+                   records_saved=count, selected_records=len(all_series.windows[key]),
+                   started_at=metadata["started_at"],
+                   published_at=datetime.now(timezone.utc).isoformat(),
+                   expected_interval_seconds=intervals[key])
+        write_snapshot(session / f"latest.{sensor_id}.{metric}.json", doc)
 
     def publish():
         """One writer publishes a complete bounded snapshot; no browser is involved."""
@@ -66,6 +88,11 @@ def run_simulation(config: dict) -> Path:
                 for raw in incoming:
                     append_reading(output, raw, config["recording"]["fsync"])
                     count += 1
+                    key = (raw["room"], raw["sensor_id"], raw["metric"])
+                    cal = config["calibration"] if key == identity else NO_CAL
+                    row = calibrate_reading(raw, cal["scale"], cal["offset"]) if cal["enabled"] else raw
+                    all_series.add(row)
+                    publish_series(key)
                     # DEBUG is optional; raw.jsonl is the data, not this text log.
                     LOGGER.debug("Recorded %s / %s / %s", raw["room"],
                                  raw["sensor_id"], raw["metric"])
@@ -101,6 +128,8 @@ def run_simulation(config: dict) -> Path:
         try:
             write_snapshot(session / "session.json", metadata)
             publish()
+            for key in list(all_series.windows):
+                publish_series(key)
         except OSError:
             if status != "failed":
                 raise

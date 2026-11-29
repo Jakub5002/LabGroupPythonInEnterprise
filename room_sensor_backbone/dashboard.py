@@ -8,8 +8,10 @@ from pathlib import Path
 import sys
 
 import streamlit as st
+import altair as alt
+import pandas as pd
 
-from dashboard_support import chart_columns, freshness, read_snapshot
+from dashboard_support import chart_columns, freshness, read_snapshot, compare_columns, find_series_snapshots
 
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title="Room sensors", layout="wide")
@@ -37,6 +39,16 @@ with st.sidebar:
     refresh_once = st.button("Read once now")
     show_average = st.checkbox("Show moving average", value=True, key="show_average")
     show_trend = st.checkbox("Show linear trend", value=True, key="show_trend")
+    view_mode = st.radio("View", ["Single series", "Compare stations"], key="view_mode")
+    chosen_paths, compare_metric = [], None
+    if view_mode == "Compare stations":
+        found = find_series_snapshots(path.parent) if path else {}
+        metrics = sorted({m for _, m in found})
+        if metrics:
+            compare_metric = st.selectbox("Metric", metrics, key="compare_metric")
+            stations = sorted(s for s, m in found if m == compare_metric)
+            picked = st.multiselect("Stations", stations, default=stations[:2], key="stations")
+            chosen_paths = [found[(s, compare_metric)] for s in picked]
     st.caption("Pause affects this browser only. It does not stop the collector.")
 
 # Changing the source must never show cached data from a different session.
@@ -124,4 +136,33 @@ def display_snapshot():
         st.json({key: value for key, value in snapshot.items() if key not in {"points", "analysis"}})
 
 
-display_snapshot()
+@st.fragment(run_every=None if paused else interval)
+def display_comparison(paths, metric):
+    snaps = []
+    for p in paths:
+        try:
+            snaps.append(read_snapshot(p))
+        except (OSError, ValueError) as error:
+            st.warning(f"{p.name}: {error}")
+    if not snaps:
+        st.info("Choose at least one station (needs a live session folder).")
+        return
+    for s in snaps:
+        level, message = freshness(s, datetime.now(timezone.utc))
+        getattr(st, level)(f'{s["series"]["sensor_id"]}: {message}')
+    unit = snaps[0]["series"]["unit"]
+
+    df = pd.DataFrame(compare_columns(snaps))
+    chart = (alt.Chart(df).mark_line()
+            .encode(x=alt.X("Time (UTC):T", title="Recorded time"),
+                    y=alt.Y("Measurement:Q", scale=alt.Scale(zero=False),
+                            title=f"{metric} [{unit}]"),
+                    color="Station:N")
+            .properties(height=370))
+    st.altair_chart(chart, use_container_width=True)
+
+
+if view_mode == "Compare stations":
+    display_comparison(chosen_paths, compare_metric)
+else:
+    display_snapshot()
