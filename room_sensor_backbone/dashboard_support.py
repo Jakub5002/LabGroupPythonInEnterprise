@@ -128,3 +128,29 @@ status alone is never proof that the collector is still alive.
     if not points:
         return "info", "Waiting for the first selected measurement."
     return "success", f"Recent measurement: {max(age, 0):.1f} s old. Saved status: running."
+
+
+def find_series_snapshots(session_dir: Path) -> dict:
+    """{(sensor_id, metric): path} dla boczny snapshotów w katalogu sesji."""
+    found = {}
+    for path in sorted(Path(session_dir).glob("latest.*.json")):
+        try:
+            series = read_snapshot(path)["series"]
+        except (OSError, ValueError):
+            continue  # uszkodzony plik nie psuje listy
+        found[(series["sensor_id"], series["metric"])] = path
+    return found
+
+
+def compare_columns(snapshots: list[dict]) -> dict:
+    """Kolumny 'long-form': jedna linia na stację. Tylko jedna metryka naraz."""
+    if len({s["series"]["metric"] for s in snapshots}) > 1:
+        raise ValueError("Compare stations only for the same metric (different units).")
+    columns = {"Time (UTC)": [], "Measurement": [], "Station": []}
+    for snap in snapshots:
+        name = snap["series"]["sensor_id"]
+        for p in snap["points"]:
+            columns["Time (UTC)"].append(instant(p["time"]))
+            columns["Measurement"].append(p["value"])
+            columns["Station"].append(name)
+    return columns
