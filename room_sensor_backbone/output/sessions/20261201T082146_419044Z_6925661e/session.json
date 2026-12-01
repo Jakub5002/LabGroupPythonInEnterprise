@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-11-29T11:49:44.740563+00:00",
+  "started_at": "2026-12-01T08:21:46.420132+00:00",
   "config": {
     "mode": "simulation",
     "simulation": {
@@ -36,23 +36,41 @@
           "room": "office",
           "sensor_id": "station-02",
           "metric": "temperature",
-          "interval_seconds": 12.0,
+          "interval_seconds": 5.0,
           "mean": 23.0,
           "noise_std": 0.3,
           "seed": 45
+        },
+        {
+          "room": "office",
+          "sensor_id": "station-02",
+          "metric": "humidity",
+          "interval_seconds": 10.0,
+          "mean": 23.0,
+          "noise_std": 0.3,
+          "seed": 45
+        },
+        {
+          "room": "freezer",
+          "sensor_id": "station-03",
+          "metric": "temperature",
+          "interval_seconds": 7.0,
+          "mean": 4.0,
+          "noise_std": 0.5,
+          "seed": 44
         }
       ]
     },
     "recording": {
-      "directory": "/home/sasha/GitHub/LabGroupPythonInEnterprise/room_sensor_backbone/output/sessions",
+      "directory": "/root/Lab_python/SmartDom/smart_home/room_sensor_backbone/output/sessions",
       "fsync": false
     },
     "stream": {
       "window_size": 60
     },
     "selection": {
-      "room": "laboratory",
-      "sensor_id": "station-01",
+      "room": "office",
+      "sensor_id": "station-02",
       "metric": "temperature"
     },
     "calibration": {
@@ -62,7 +80,7 @@
     },
     "logging": {
       "level": "INFO",
-      "path": "/home/sasha/GitHub/LabGroupPythonInEnterprise/room_sensor_backbone/output/simulation.log"
+      "path": "/root/Lab_python/SmartDom/smart_home/room_sensor_backbone/output/simulation.log"
     },
     "visualisation": {
       "moving_average_samples": 5,
@@ -70,8 +88,8 @@
     }
   },
   "status": "interrupted",
-  "records_saved": 437,
-  "selected_records": 330,
-  "finished_at": "2026-11-29T11:55:36.727265+00:00",
-  "elapsed_seconds": 330.19484204699984
+  "records_saved": 129,
+  "selected_records": 15,
+  "finished_at": "2026-12-01T08:23:06.755322+00:00",
+  "elapsed_seconds": 78.01949468599969
 }

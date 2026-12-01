@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-11-18T07:11:13.580640+00:00",
+  "started_at": "2026-12-01T08:13:15.902288+00:00",
   "config": {
     "mode": "simulation",
     "simulation": {
@@ -36,7 +36,16 @@
           "room": "office",
           "sensor_id": "station-02",
           "metric": "temperature",
-          "interval_seconds": 12.0,
+          "interval_seconds": 5.0,
+          "mean": 23.0,
+          "noise_std": 0.3,
+          "seed": 45
+        },
+        {
+          "room": "office",
+          "sensor_id": "station-02",
+          "metric": "humidity",
+          "interval_seconds": 10.0,
           "mean": 23.0,
           "noise_std": 0.3,
           "seed": 45
@@ -44,15 +53,15 @@
       ]
     },
     "recording": {
-      "directory": "/home/szumlat/room_visual/output/sessions",
+      "directory": "/root/Lab_python/SmartDom/smart_home/room_sensor_backbone/output/sessions",
       "fsync": false
     },
     "stream": {
       "window_size": 60
     },
     "selection": {
-      "room": "laboratory",
-      "sensor_id": "station-01",
+      "room": "office",
+      "sensor_id": "station-02",
       "metric": "temperature"
     },
     "calibration": {
@@ -62,7 +71,7 @@
     },
     "logging": {
       "level": "INFO",
-      "path": "/home/szumlat/room_visual/output/simulation.log"
+      "path": "/root/Lab_python/SmartDom/smart_home/room_sensor_backbone/output/simulation.log"
     },
     "visualisation": {
       "moving_average_samples": 5,
@@ -70,8 +79,8 @@
     }
   },
   "status": "interrupted",
-  "records_saved": 7732,
-  "selected_records": 5831,
-  "finished_at": "2026-11-18T08:48:24.790005+00:00",
-  "elapsed_seconds": 5831.209398680832
+  "records_saved": 658,
+  "selected_records": 85,
+  "finished_at": "2026-12-01T08:20:39.599484+00:00",
+  "elapsed_seconds": 428.66118420399994
 }

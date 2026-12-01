@@ -39,8 +39,15 @@ with st.sidebar:
     refresh_once = st.button("Read once now")
     show_average = st.checkbox("Show moving average", value=True, key="show_average")
     show_trend = st.checkbox("Show linear trend", value=True, key="show_trend")
-    view_mode = st.radio("View", ["Single series", "Compare stations"], key="view_mode")
-    chosen_paths, compare_metric = [], None
+    view_mode = st.radio("View", ["Single series", "Station (all metrics)", "Compare stations"],
+                         key="view_mode")
+    chosen_paths, compare_metric, station_paths = [], None, {}
+    if view_mode == "Station (all metrics)":
+        found = find_series_snapshots(path.parent) if path else {}
+        stations = sorted({s for s, _ in found})
+        if stations:
+            station = st.selectbox("Station", stations, key="station")
+            station_paths = {m: p for (s, m), p in sorted(found.items()) if s == station}
     if view_mode == "Compare stations":
         found = find_series_snapshots(path.parent) if path else {}
         metrics = sorted({m for _, m in found})
@@ -162,7 +169,50 @@ def display_comparison(paths, metric):
     st.altair_chart(chart, use_container_width=True)
 
 
+@st.fragment(run_every=None if paused else interval)
+def display_station(paths_by_metric):
+    """One panel per metric of the selected station."""
+    if not paths_by_metric:
+        st.info("Choose a live session folder with at least one station.")
+        return
+    snaps = {}
+    for metric, p in paths_by_metric.items():
+        try:
+            snaps[metric] = read_snapshot(p)
+        except (OSError, ValueError) as error:
+            st.warning(f"{metric}: {error}")
+    if not snaps:
+        return
+
+    first = next(iter(snaps.values()))["series"]
+    st.subheader(f'{first["room"]} / {first["sensor_id"]}')
+    cols = st.columns(2)
+    for i, (metric, snap) in enumerate(snaps.items()):
+        with cols[i % 2]:
+            series, unit = snap["series"], snap["series"]["unit"]
+            st.markdown(f"**{metric}**")
+            level, message = freshness(snap, datetime.now(timezone.utc))
+            getattr(st, level)(message)
+            if not snap["points"]:
+                st.info("No measurements yet.")
+                continue
+            st.metric(f"Latest [{unit}]", number_text(snap["points"][-1]["value"]))
+            try:
+                columns = chart_columns(snap)
+            except NotImplementedError as error:
+                st.info(f"Student task: {error}")
+                continue
+            curves = ["Measurement"]
+            if show_average and "Moving average" in columns:
+                curves.append("Moving average")
+            if show_trend and "Linear trend" in columns:
+                curves.append("Linear trend")
+            st.line_chart(columns, x="Time (UTC)", y=curves,
+                          y_label=f"{metric} [{unit}]", height=260)
+
 if view_mode == "Compare stations":
     display_comparison(chosen_paths, compare_metric)
+elif view_mode == "Station (all metrics)":
+    display_station(station_paths)
 else:
     display_snapshot()
