@@ -56,6 +56,14 @@ with st.sidebar:
             stations = sorted(s for s, m in found if m == compare_metric)
             picked = st.multiselect("Stations", stations, default=stations[:2], key="stations")
             chosen_paths = [found[(s, compare_metric)] for s in picked]
+    if view_mode == "Single series" and path:
+        found = find_series_snapshots(path.parent)
+        if found:
+            stations = sorted({s for s, _ in found})
+            station = st.selectbox("Station", stations, key="single_station")
+            metrics = sorted(m for s, m in found if s == station)
+            metric = st.selectbox("Metric", metrics, key="single_metric")
+            path = found[(station, metric)]
     st.caption("Pause affects this browser only. It does not stop the collector.")
 
 # Changing the source must never show cached data from a different session.
