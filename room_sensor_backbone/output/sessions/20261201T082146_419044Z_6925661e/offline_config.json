@@ -5,8 +5,8 @@
     "format": "jsonl"
   },
   "selection": {
-    "room": "laboratory",
-    "sensor_id": "station-01",
+    "room": "office",
+    "sensor_id": "station-02",
     "metric": "temperature"
   },
   "calibration": {
