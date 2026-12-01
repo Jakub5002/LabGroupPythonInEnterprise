@@ -39,6 +39,7 @@ with st.sidebar:
     refresh_once = st.button("Read once now")
     show_average = st.checkbox("Show moving average", value=True, key="show_average")
     show_trend = st.checkbox("Show linear trend", value=True, key="show_trend")
+    temp_unit = st.radio("Temperature unit", ["°C", "°F", "K"], key="temp_unit", horizontal=True)
     view_mode = st.radio("View", ["Single series", "Station (all metrics)", "Compare stations"],
                          key="view_mode")
     chosen_paths, compare_metric, station_paths = [], None, {}
@@ -89,7 +90,7 @@ def display_snapshot():
     forced = st.session_state.pop("read_once", False)
     if not paused or forced:
         try:
-            st.session_state.last_good = read_snapshot(path)
+            st.session_state.last_good = read_converted(path)
             st.session_state.read_problem = None
         except NotImplementedError as error:
             st.info(f"Student task: {error}")
@@ -156,7 +157,7 @@ def display_comparison(paths, metric):
     snaps = []
     for p in paths:
         try:
-            snaps.append(read_snapshot(p))
+            snaps.append(read_converted(p))
         except (OSError, ValueError) as error:
             st.warning(f"{p.name}: {error}")
     if not snaps:
@@ -186,7 +187,7 @@ def display_station(paths_by_metric):
     snaps = {}
     for metric, p in paths_by_metric.items():
         try:
-            snaps[metric] = read_snapshot(p)
+            snaps[metric] = read_converted(p)
         except (OSError, ValueError) as error:
             st.warning(f"{metric}: {error}")
     if not snaps:
@@ -217,6 +218,37 @@ def display_station(paths_by_metric):
                 curves.append("Linear trend")
             st.line_chart(columns, x="Time (UTC)", y=curves,
                           y_label=f"{metric} [{unit}]", height=260)
+def convert_snapshot(snapshot):
+    """Return a copy with temperature values shown in the chosen unit."""
+    if snapshot["series"]["metric"] != "temperature" or temp_unit == "°C":
+        return snapshot
+
+    def conv(v):
+        if v is None:
+            return None
+        return v * 9 / 5 + 32 if temp_unit == "°F" else v + 273.15
+
+    def conv_delta(v):   # differences (slope, SD, ...) are scaled, not shifted
+        if v is None:
+            return None
+        return v * 9 / 5 if temp_unit == "°F" else v
+
+    snap = dict(snapshot)
+    snap["series"] = {**snapshot["series"], "unit": temp_unit}
+    snap["points"] = [{**p, "value": conv(p["value"])} for p in snapshot["points"]]
+    snap["summary"] = {k: (conv(v) if k in {"mean", "median", "minimum", "maximum"}
+                           else conv_delta(v) if k == "sample_sd" else v)
+                       for k, v in snapshot["summary"].items()}
+    analysis = snapshot.get("analysis")
+    if analysis:
+        trend = dict(analysis["trend"])
+        trend["slope_per_minute"] = conv_delta(trend["slope_per_minute"])
+        snap["analysis"] = {**analysis, "trend": trend}
+    return snap
+
+
+def read_converted(p):
+    return convert_snapshot(read_snapshot(p))
 
 if view_mode == "Compare stations":
     display_comparison(chosen_paths, compare_metric)
