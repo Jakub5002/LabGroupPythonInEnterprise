@@ -39,7 +39,7 @@
         "noise_std": 0.3,
         "seed": 45
       },
-        {
+      {
         "room": "office",
         "sensor_id": "station-02",
         "metric": "humidity",
@@ -48,7 +48,7 @@
         "noise_std": 0.3,
         "seed": 45
       },
-        {
+      {
         "room": "freezer",
         "sensor_id": "station-03",
         "metric": "temperature",
@@ -56,6 +56,33 @@
         "mean": 4.0,
         "noise_std": 0.5,
         "seed": 44
+      },
+      {
+        "room": "warehouse",
+        "sensor_id": "station-04",
+        "metric": "temperature",
+        "interval_seconds": 6.0,
+        "mean": 16.0,
+        "noise_std": 0.3,
+        "seed": 47
+      },
+      {
+        "room": "warehouse",
+        "sensor_id": "station-04",
+        "metric": "humidity",
+        "interval_seconds": 9.0,
+        "mean": 15.0,
+        "noise_std": 0.7,
+        "seed": 48
+      },
+      {
+        "room": "warehouse",
+        "sensor_id": "station-04",
+        "metric": "pressure",
+        "interval_seconds": 10.0,
+        "mean": 1024.0,
+        "noise_std": 0.5,
+        "seed": 49
       }
     ]
   },
@@ -66,7 +93,11 @@
   "stream": {
     "window_size": 60
   },
-  "selection": { "room": "office", "sensor_id": "station-02", "metric": "temperature" },
+  "selection": {
+    "room": "office",
+    "sensor_id": "station-02",
+    "metric": "temperature"
+  },
   "calibration": {
     "enabled": true,
     "scale": 1.02,
