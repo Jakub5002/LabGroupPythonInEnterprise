@@ -11,7 +11,7 @@ from records import UNITS
 from trend_analysis import finite_number, instant
 
 MAX_SNAPSHOT_BYTES = 8 * 1024 * 1024
-
+ERROR_THRESHOLD_OFFSETS = {"temperature": 0.5, "humidity": 0.3, "pressure": 0.5}
 
 def validate_snapshot(document: dict) -> dict:
     """WORKED: check the fields used by the page; allow additional metadata.
@@ -184,3 +184,42 @@ def summary_columns(snaps: list[dict]) -> tuple[list[dict], list[dict]]:
         })
 
     return chart_rows, table_rows
+
+def parse_alert_entry(line: str) -> dict:
+    parts = [part.strip() for part in line.split("|")]
+    if len(parts) != 7 or parts[0] != "WARNING":
+        raise ValueError(f"Malformed alert log entry: {line!r}")
+
+    fields = dict(part.split("=", 1) for part in parts[1:])
+    required = ("measurement_time", "room", "station", "metric", "value", "threshold")
+    for field in required:
+        if field not in fields:
+            raise ValueError(f"Missing fields in alert log: {line}")
+
+    metric = fields["metric"]
+    if metric not in UNITS or metric not in ERROR_THRESHOLD_OFFSETS:
+        raise ValueError(f"Incorrect metric: {metric}")
+
+    value, value_unit = fields["value"].split()
+    threshold, threshold_unit = fields["threshold"].split()
+    if value_unit != UNITS[metric] or threshold_unit != value_unit:
+        raise ValueError(f"Unexpected unit for {metric}")
+
+    return {
+        "Status": "ERROR" if float(value) > float(threshold) + ERROR_THRESHOLD_OFFSETS[metric] else "WARNING",
+        "Time": fields["measurement_time"],
+        "Room": fields["room"],
+        "Station": fields["station"],
+        "Metric": metric,
+        "Value": float(value),
+        "Unit": value_unit,
+        "Warning threshold": float(threshold),
+        "Error threshold": float(threshold) + ERROR_THRESHOLD_OFFSETS[metric],
+        "Note": "Sensor may be damaged" if float(value) > float(threshold) + ERROR_THRESHOLD_OFFSETS[metric] else ""
+    }
+
+def style_alert(values):
+    return ["color: #991b1b" if value == "ERROR" 
+            else "color: #b45309" if value == "WARNING" 
+            else "" 
+            for value in values]

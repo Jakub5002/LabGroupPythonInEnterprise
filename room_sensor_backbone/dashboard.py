@@ -11,7 +11,7 @@ import streamlit as st
 import altair as alt
 import pandas as pd
 
-from dashboard_support import chart_columns, freshness, read_snapshot, compare_columns, find_series_snapshots, summary_columns
+from dashboard_support import chart_columns, freshness, read_snapshot, compare_columns, find_series_snapshots, summary_columns, parse_alert_entry, style_alert
 from prediction import predict_points
 
 ROOT = Path(__file__).resolve().parent
@@ -293,9 +293,12 @@ def display_session_logs(source_path, station_id, metric_filter, limit):
 
     if entries:
         recent_entries = entries[-limit:]
-        st.caption(f"Showing {len(recent_entries)} of {len(entries)} matching warnings")
-        st.code("\n".join(recent_entries), language=None)
-    else:
+        rows = [parse_alert_entry(line) for line in recent_entries]
+        st.caption(f"Showing {len(rows)} latest matching log entries")
+        table = pd.DataFrame(rows).style.format({"Value": "{:.2f}", "Warning threshold": "{:.2f}", 
+                    "Error threshold": "{:.2f}"}).apply(style_alert, subset=["Status"])
+        st.dataframe(table, hide_index=True)
+    else: 
         st.info(f"No warnings for {station_id} / {metric_filter} yet.")
 
 @st.fragment(run_every=None if paused else interval)
