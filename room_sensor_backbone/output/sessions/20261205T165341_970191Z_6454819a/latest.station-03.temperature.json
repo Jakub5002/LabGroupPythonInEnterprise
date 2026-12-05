@@ -1,0 +1,56 @@
+{
+  "series": {
+    "room": "freezer",
+    "sensor_id": "station-03",
+    "metric": "temperature",
+    "unit": "C"
+  },
+  "points": [
+    {
+      "time": "2026-12-05T16:53:48.979623+00:00",
+      "value": 3.475540833350268
+    },
+    {
+      "time": "2026-12-05T16:53:55.978520+00:00",
+      "value": 4.339639622451075
+    }
+  ],
+  "summary": {
+    "count": 2,
+    "mean": 3.9075902279006716,
+    "minimum": 3.475540833350268,
+    "maximum": 4.339639622451075,
+    "median": 3.9075902279006716,
+    "sample_sd": 0.6110101133882648
+  },
+  "window_capacity": 60,
+  "calibration_applied": false,
+  "calibration": {
+    "enabled": false,
+    "scale": 1.0,
+    "offset": 0.0
+  },
+  "analysis": {
+    "moving_average_samples": 5,
+    "moving_average": [
+      3.475540833350268,
+      3.9075902279006716
+    ],
+    "trend": {
+      "slope_per_minute": 7.407728295765518,
+      "value_at_start": 3.4755408333502684,
+      "fitted_values": [
+        3.4755408333502684,
+        4.339639622451076
+      ]
+    }
+  },
+  "schema_version": 1,
+  "source_mode": "simulation",
+  "status": "failed",
+  "records_saved": 27,
+  "selected_records": 2,
+  "started_at": "2026-12-05T16:53:41.971900+00:00",
+  "published_at": "2026-12-05T16:53:56.984984+00:00",
+  "expected_interval_seconds": 7.0
+}

@@ -1,0 +1,68 @@
+{
+  "series": {
+    "room": "laboratory",
+    "sensor_id": "station-01",
+    "metric": "pressure",
+    "unit": "hPa"
+  },
+  "points": [
+    {
+      "time": "2026-12-05T17:47:11.568089+00:00",
+      "value": 1012.5804326666802
+    },
+    {
+      "time": "2026-12-05T17:47:21.568674+00:00",
+      "value": 1013.2717116979609
+    },
+    {
+      "time": "2026-12-05T17:47:31.572434+00:00",
+      "value": 1013.1614264643741
+    },
+    {
+      "time": "2026-12-05T17:47:41.568437+00:00",
+      "value": 1012.8098757685848
+    }
+  ],
+  "summary": {
+    "count": 4,
+    "mean": 1012.9558616494,
+    "minimum": 1012.5804326666802,
+    "maximum": 1013.2717116979609,
+    "median": 1012.9856511164794,
+    "sample_sd": 0.318473936555098
+  },
+  "window_capacity": 60,
+  "calibration_applied": false,
+  "calibration": {
+    "enabled": false,
+    "scale": 1.0,
+    "offset": 0.0
+  },
+  "analysis": {
+    "moving_average_samples": 5,
+    "moving_average": [
+      1012.5804326666802,
+      1012.9260721823205,
+      1013.0045236096718,
+      1012.9558616494
+    ],
+    "trend": {
+      "slope_per_minute": 0.34691636076159554,
+      "value_at_start": 1012.8691249299407,
+      "fitted_values": [
+        1012.8691249299407,
+        1012.9269477058355,
+        1012.9847888393876,
+        1013.0425851224363
+      ]
+    }
+  },
+  "schema_version": 1,
+  "source_mode": "simulation",
+  "status": "failed",
+  "records_saved": 93,
+  "selected_records": 4,
+  "started_at": "2026-12-05T17:47:01.561681+00:00",
+  "published_at": "2026-12-05T17:47:50.587035+00:00",
+  "expected_interval_seconds": 10.0
+}

@@ -1,0 +1,68 @@
+{
+  "series": {
+    "room": "warehouse",
+    "sensor_id": "station-04",
+    "metric": "pressure",
+    "unit": "hPa"
+  },
+  "points": [
+    {
+      "time": "2026-12-05T18:16:42.099617+00:00",
+      "value": 1024.4713820174584
+    },
+    {
+      "time": "2026-12-05T18:16:52.098377+00:00",
+      "value": 1024.2106444736685
+    },
+    {
+      "time": "2026-12-05T18:17:02.100009+00:00",
+      "value": 1024.6417624051796
+    },
+    {
+      "time": "2026-12-05T18:17:12.099074+00:00",
+      "value": 1024.5343491862284
+    }
+  ],
+  "summary": {
+    "count": 4,
+    "mean": 1024.4645345206336,
+    "minimum": 1024.2106444736685,
+    "maximum": 1024.6417624051796,
+    "median": 1024.5028656018435,
+    "sample_sd": 0.18329471237462497
+  },
+  "window_capacity": 60,
+  "calibration_applied": false,
+  "calibration": {
+    "enabled": false,
+    "scale": 1.0,
+    "offset": 0.0
+  },
+  "analysis": {
+    "moving_average_samples": 5,
+    "moving_average": [
+      1024.4713820174584,
+      1024.3410132455633,
+      1024.4412629654355,
+      1024.4645345206336
+    ],
+    "trend": {
+      "slope_per_minute": 0.3720532057666287,
+      "value_at_start": 1024.3715233755504,
+      "fitted_values": [
+        1024.3715233755504,
+        1024.4335245540785,
+        1024.4955435415536,
+        1024.557546611352
+      ]
+    }
+  },
+  "schema_version": 1,
+  "source_mode": "simulation",
+  "status": "failed",
+  "records_saved": 112,
+  "selected_records": 4,
+  "started_at": "2026-12-05T18:16:32.085971+00:00",
+  "published_at": "2026-12-05T18:17:22.115806+00:00",
+  "expected_interval_seconds": 10.0
+}

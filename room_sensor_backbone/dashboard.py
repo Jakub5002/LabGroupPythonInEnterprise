@@ -11,13 +11,17 @@ import streamlit as st
 import altair as alt
 import pandas as pd
 
-from dashboard_support import chart_columns, freshness, read_snapshot, compare_columns, find_series_snapshots
+from dashboard_support import chart_columns, freshness, read_snapshot, compare_columns, find_series_snapshots, summary_columns
 from prediction import predict_points
 
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title="Room sensors", layout="wide")
 st.title("Room sensor monitor")
 st.caption("Read-only dashboard · one selected measurement series · calculations supplied by the collector")
+log_station = None
+log_metric = None
+log_limit = 100
+CURVE_COLORS = {"Measurement": "#0072B2", "Moving average": "#D55E00", "Linear trend": "#009E73"}
 
 # A new session appears after a full rerun. Do not silently switch the chosen run.
 with st.sidebar:
@@ -43,7 +47,7 @@ with st.sidebar:
     temp_unit = st.radio("Temperature unit", ["°C", "°F", "K"], key="temp_unit", horizontal=True)
     view_mode = st.radio(
         "View",
-        ["Single series", "Station (all metrics)", "Compare stations", "Metric summary"],
+        ["Single series", "Station (all metrics)", "Compare stations", "Metric summary", "Session logs"],
         key="view_mode",
     )
     chosen_paths, compare_metric, station_paths, summary_paths, summary_metric = [], None, {}, [], None
@@ -75,6 +79,18 @@ with st.sidebar:
             metrics = sorted(m for s, m in found if s == station)
             metric = st.selectbox("Metric", metrics, key="single_metric")
             path = found[(station, metric)]
+    if view_mode == "Session logs":
+        found = find_series_snapshots(path.parent) if path else {}
+        stations = sorted({sensor_id for sensor_id, _ in found})
+        if stations:
+            log_station = st.selectbox("Station", stations, key="logs_station")
+            metrics = sorted({metric for sensor_id, metric in found if sensor_id == log_station})
+            log_metric = st.selectbox("Metric", ["All metrics", *metrics], 
+                                      key=f"logs_metric_{log_station}")
+            log_limit = st.number_input("Latest logs to show", 
+                                        min_value=1, max_value=500, value=100, step=10, key="logs_limit")
+
+            
     st.caption("Pause affects this browser only. It does not stop the collector.")
 
 # Changing the source must never show cached data from a different session.
@@ -166,7 +182,8 @@ def display_snapshot():
     if show_trend and "Linear trend" in columns:
         curves.append("Linear trend")
     st.line_chart(columns, x="Time (UTC)", y=curves,
-                  x_label="Recorded time", y_label=f'{series["metric"]} [{unit}]', height=370)
+                  x_label="Recorded time", y_label=f'{series["metric"]} [{unit}]', height=370,
+                  color=[CURVE_COLORS[curve] for curve in curves])
     st.caption("Recorded timestamps determine spacing. Hover for exact values; chart timezone display can depend on your browser.")
     st.subheader("Prediction short and long")
     try:
@@ -204,11 +221,13 @@ def display_comparison(paths, metric):
     unit = snaps[0]["series"]["unit"]
 
     df = pd.DataFrame(compare_columns(snaps))
+    stations = df["Station"].drop_duplicates().tolist()
+    palette = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"]
     chart = (alt.Chart(df).mark_line()
             .encode(x=alt.X("Time (UTC):T", title="Recorded time"),
                     y=alt.Y("Measurement:Q", scale=alt.Scale(zero=False),
                             title=f"{metric} [{unit}]"),
-                    color="Station:N")
+                    color=alt.Color("Station:N", scale=alt.Scale(domain=stations, range=palette[:len(stations)])))
             .properties(height=370))
     st.altair_chart(chart, use_container_width=True)
 
@@ -254,6 +273,30 @@ def display_station(paths_by_metric):
             st.line_chart(columns, x="Time (UTC)", y=curves,
                           y_label=f"{metric} [{unit}]", height=260)
 
+@st.fragment(run_every=None if paused else interval)
+def display_session_logs(source_path, station_id, metric_filter, limit):
+    if source_path is None or station_id is None or metric_filter is None:
+        st.info("Choose a live session with at least one station.")
+        return
+
+    log_path = source_path.parent / "alert.log"
+    if not log_path.is_file():
+        st.info("No alert log for this session.")
+        return
+
+    station_marker = f"station={station_id} |"
+    metric_marker = None if metric_filter == "All metrics" else f"metric={metric_filter} |"
+    with log_path.open(encoding="utf-8") as stream:
+        entries = [line.rstrip() for line in stream 
+                   if station_marker in line 
+                   and (metric_marker is None or metric_marker in line)]
+
+    if entries:
+        recent_entries = entries[-limit:]
+        st.caption(f"Showing {len(recent_entries)} of {len(entries)} matching warnings")
+        st.code("\n".join(recent_entries), language=None)
+    else:
+        st.info(f"No warnings for {station_id} / {metric_filter} yet.")
 
 @st.fragment(run_every=None if paused else interval)
 def display_summary(paths, metric):
@@ -333,6 +376,8 @@ if view_mode == "Compare stations":
     display_comparison(chosen_paths, compare_metric)
 elif view_mode == "Station (all metrics)":
     display_station(station_paths)
+elif view_mode == "Session logs":
+    display_session_logs(path, log_station, log_metric, log_limit)
 elif view_mode == "Metric summary":
     display_summary(summary_paths, summary_metric)
 else:

@@ -1,0 +1,56 @@
+{
+  "series": {
+    "room": "office",
+    "sensor_id": "station-02",
+    "metric": "temperature",
+    "unit": "C"
+  },
+  "points": [
+    {
+      "time": "2026-12-05T16:53:46.981328+00:00",
+      "value": 23.011485120542513
+    },
+    {
+      "time": "2026-12-05T16:53:51.979885+00:00",
+      "value": 23.410745266030506
+    }
+  ],
+  "summary": {
+    "count": 2,
+    "mean": 23.21111519328651,
+    "minimum": 23.011485120542513,
+    "maximum": 23.410745266030506,
+    "median": 23.21111519328651,
+    "sample_sd": 0.2823195563320875
+  },
+  "window_capacity": 60,
+  "calibration_applied": true,
+  "calibration": {
+    "enabled": true,
+    "scale": 1.02,
+    "offset": -0.4
+  },
+  "analysis": {
+    "moving_average_samples": 5,
+    "moving_average": [
+      23.011485120542513,
+      23.21111519328651
+    ],
+    "trend": {
+      "slope_per_minute": 4.792504862759311,
+      "value_at_start": 23.011485120542513,
+      "fitted_values": [
+        23.011485120542513,
+        23.410745266030506
+      ]
+    }
+  },
+  "schema_version": 1,
+  "source_mode": "simulation",
+  "status": "failed",
+  "records_saved": 27,
+  "selected_records": 2,
+  "started_at": "2026-12-05T16:53:41.971900+00:00",
+  "published_at": "2026-12-05T16:53:56.982262+00:00",
+  "expected_interval_seconds": 5.0
+}

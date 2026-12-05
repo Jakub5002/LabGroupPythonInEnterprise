@@ -1,0 +1,143 @@
+{
+  "started_at": "2026-12-05T18:16:32.085971+00:00",
+  "config": {
+    "mode": "simulation",
+    "simulation": {
+      "max_readings": null,
+      "sensors": [
+        {
+          "room": "laboratory",
+          "sensor_id": "station-01",
+          "metric": "temperature",
+          "interval_seconds": 1.0,
+          "mean": 21.0,
+          "noise_std": 0.25,
+          "seed": 42
+        },
+        {
+          "room": "laboratory",
+          "sensor_id": "station-01",
+          "metric": "humidity",
+          "interval_seconds": 7.0,
+          "mean": 45.0,
+          "noise_std": 1.0,
+          "seed": 43
+        },
+        {
+          "room": "laboratory",
+          "sensor_id": "station-01",
+          "metric": "pressure",
+          "interval_seconds": 10.0,
+          "mean": 1013.0,
+          "noise_std": 0.4,
+          "seed": 44
+        },
+        {
+          "room": "office",
+          "sensor_id": "station-02",
+          "metric": "temperature",
+          "interval_seconds": 5.0,
+          "mean": 23.0,
+          "noise_std": 0.3,
+          "seed": 45
+        },
+        {
+          "room": "office",
+          "sensor_id": "station-02",
+          "metric": "humidity",
+          "interval_seconds": 10.0,
+          "mean": 23.0,
+          "noise_std": 0.3,
+          "seed": 45
+        },
+        {
+          "room": "freezer",
+          "sensor_id": "station-03",
+          "metric": "temperature",
+          "interval_seconds": 7.0,
+          "mean": 4.0,
+          "noise_std": 0.5,
+          "seed": 44
+        },
+        {
+          "room": "warehouse",
+          "sensor_id": "station-04",
+          "metric": "temperature",
+          "interval_seconds": 6.0,
+          "mean": 16.0,
+          "noise_std": 0.3,
+          "seed": 47
+        },
+        {
+          "room": "warehouse",
+          "sensor_id": "station-04",
+          "metric": "humidity",
+          "interval_seconds": 9.0,
+          "mean": 15.0,
+          "noise_std": 0.7,
+          "seed": 48
+        },
+        {
+          "room": "warehouse",
+          "sensor_id": "station-04",
+          "metric": "pressure",
+          "interval_seconds": 10.0,
+          "mean": 1024.0,
+          "noise_std": 0.5,
+          "seed": 49
+        },
+        {
+          "room": "server_room",
+          "sensor_id": "station-05",
+          "metric": "humidity",
+          "interval_seconds": 7.0,
+          "mean": 6.0,
+          "noise_std": 0.5,
+          "seed": 43,
+          "high_threshold": 6.3
+        },
+        {
+          "room": "server_room",
+          "sensor_id": "station-05",
+          "metric": "temperature",
+          "interval_seconds": 7.0,
+          "mean": 19.1,
+          "noise_std": 0.5,
+          "seed": 47,
+          "high_threshold": 19.4
+        }
+      ]
+    },
+    "recording": {
+      "directory": "C:\\Users\\berci\\Desktop\\studia\\5sem\\python\\labPyt\\proj_laby\\LabGroupPythonInEnterprise\\room_sensor_backbone\\output\\sessions",
+      "fsync": false
+    },
+    "stream": {
+      "window_size": 60
+    },
+    "selection": {
+      "room": "office",
+      "sensor_id": "station-02",
+      "metric": "temperature"
+    },
+    "calibration": {
+      "enabled": true,
+      "scale": 1.02,
+      "offset": -0.4
+    },
+    "logging": {
+      "level": "INFO",
+      "path": "C:\\Users\\berci\\Desktop\\studia\\5sem\\python\\labPyt\\proj_laby\\LabGroupPythonInEnterprise\\room_sensor_backbone\\output\\simulation.log"
+    },
+    "visualisation": {
+      "moving_average_samples": 5,
+      "file_window_size": 300
+    }
+  },
+  "status": "failed",
+  "records_saved": 112,
+  "selected_records": 9,
+  "error": "PermissionError: [WinError 5] Odmowa dostępu: 'C:\\\\Users\\\\berci\\\\Desktop\\\\studia\\\\5sem\\\\python\\\\labPyt\\\\proj_laby\\\\LabGroupPythonInEnterprise\\\\room_sensor_backbone\\\\output\\\\sessions\\\\20261205T181632_083608Z_89056d98\\\\latest.station-01.temperature.json.tmp' -> 'C:\\\\Users\\\\berci\\\\Desktop\\\\studia\\\\5sem\\\\python\\\\labPyt\\\\proj_laby\\\\LabGroupPythonInEnterprise\\\\room_sensor_backbone\\\\output\\\\sessions\\\\20261205T181632_083608Z_89056d98\\\\latest.station-01.temperature.json'",
+  "finished_at": "2026-12-05T18:17:22.092509+00:00",
+  "elapsed_seconds": 50.00655689999985
+}
