@@ -11,7 +11,8 @@ import streamlit as st
 import altair as alt
 import pandas as pd
 
-from dashboard_support import chart_columns, freshness, read_snapshot, compare_columns, find_series_snapshots, summary_columns
+from dashboard_support import chart_columns, freshness, read_snapshot, compare_columns, find_series_snapshots
+from prediction import predict_points
 
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title="Room sensors", layout="wide")
@@ -89,6 +90,23 @@ def number_text(value, digits=3):
     """Display undefined statistics as a dash, not as a numerical zero."""
     return "—" if value is None else f"{value:.{digits}f}"
 
+def prediction_chart(points, forecast, metric, unit):
+    def part(items, name):
+        return pd.DataFrame({
+            "Time (UTC)": pd.to_datetime([p["time"] for p in items], format="ISO8601", utc=True),
+            "Value": [p["value"] for p in items],
+            "Series": name,
+        })
+    frame = pd.concat([part(points, "Measurement"),
+                       part(forecast["short"], "Prediction short"),
+                       part(forecast["long"], "Prediction long")], ignore_index=True)
+    return (alt.Chart(frame).mark_line(point=True)
+            .encode(x=alt.X("Time (UTC):T", title="Recorded time"),
+                    y=alt.Y("Value:Q", scale=alt.Scale(zero=False), title=f"{metric} [{unit}]"),
+                    color=alt.Color("Series:N", title=None))
+            .properties(height=370))
+
+
 
 @st.fragment(run_every=None if paused else interval)
 def display_snapshot():
@@ -150,6 +168,14 @@ def display_snapshot():
     st.line_chart(columns, x="Time (UTC)", y=curves,
                   x_label="Recorded time", y_label=f'{series["metric"]} [{unit}]', height=370)
     st.caption("Recorded timestamps determine spacing. Hover for exact values; chart timezone display can depend on your browser.")
+    st.subheader("Prediction short and long")
+    try:
+        forecast = predict_points(snapshot["points"], short_horizon=3, long_horizon=10, short_window=5)
+    except ValueError as error:
+        st.info(f"Prediction unavailable: {error}")
+    else:
+        st.altair_chart(prediction_chart(snapshot["points"], forecast, series["metric"], unit),
+                        use_container_width=True)
     st.write(f'Median: {number_text(summary["median"])} {unit} · '
              f'Min–max: {number_text(summary["minimum"])}–{number_text(summary["maximum"])} {unit} · '
              f'Sample SD: {number_text(summary["sample_sd"])} {unit}')
