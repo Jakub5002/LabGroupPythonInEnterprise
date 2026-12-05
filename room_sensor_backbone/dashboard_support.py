@@ -154,3 +154,33 @@ def compare_columns(snapshots: list[dict]) -> dict:
             columns["Measurement"].append(p["value"])
             columns["Station"].append(name)
     return columns
+
+
+def summary_columns(snaps: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Prepare grouped bar-chart rows and summary table rows from snapshots."""
+    stat_order = [("Min", "minimum"), ("Mean", "mean"), ("Median", "median"), ("Max", "maximum")]
+    chart_rows = []
+    table_rows = []
+
+    for snap in snaps:
+        summary = snap["summary"]
+        if summary["minimum"] is None or summary["maximum"] is None:
+            continue
+        unit = snap["series"]["unit"]
+        label = f'{snap["series"]["room"]} / {snap["series"]["sensor_id"]}'
+
+        for stat_label, key in stat_order:
+            val = summary.get(key)
+            if val is not None:
+                chart_rows.append({"Station": label, "Stat": stat_label, "Value": val})
+
+        table_rows.append({
+            "Station": label,
+            f"Min [{unit}]": summary["minimum"],
+            f"Mean [{unit}]": summary["mean"],
+            f"Median [{unit}]": summary["median"],
+            f"Max [{unit}]": summary["maximum"],
+            "Points": summary["count"],
+        })
+
+    return chart_rows, table_rows
