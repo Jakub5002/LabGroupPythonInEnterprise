@@ -1,0 +1,50 @@
+{
+  "series": {
+    "room": "office",
+    "sensor_id": "station-02",
+    "metric": "humidity",
+    "unit": "%"
+  },
+  "points": [
+    {
+      "time": "2026-12-02T10:49:30.510449+00:00",
+      "value": 22.952436392688735
+    }
+  ],
+  "summary": {
+    "count": 1,
+    "mean": 22.952436392688735,
+    "minimum": 22.952436392688735,
+    "maximum": 22.952436392688735,
+    "median": 22.952436392688735,
+    "sample_sd": null
+  },
+  "window_capacity": 60,
+  "calibration_applied": false,
+  "calibration": {
+    "enabled": false,
+    "scale": 1.0,
+    "offset": 0.0
+  },
+  "analysis": {
+    "moving_average_samples": 5,
+    "moving_average": [
+      22.952436392688735
+    ],
+    "trend": {
+      "slope_per_minute": null,
+      "value_at_start": null,
+      "fitted_values": [
+        null
+      ]
+    }
+  },
+  "schema_version": 1,
+  "source_mode": "simulation",
+  "status": "interrupted",
+  "records_saved": 28,
+  "selected_records": 1,
+  "started_at": "2026-12-02T10:49:20.503175+00:00",
+  "published_at": "2026-12-02T10:49:40.394982+00:00",
+  "expected_interval_seconds": 10.0
+}

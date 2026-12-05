@@ -11,7 +11,7 @@ import streamlit as st
 import altair as alt
 import pandas as pd
 
-from dashboard_support import chart_columns, freshness, read_snapshot, compare_columns, find_series_snapshots
+from dashboard_support import chart_columns, freshness, read_snapshot, compare_columns, find_series_snapshots, summary_columns
 from prediction import predict_points
 
 ROOT = Path(__file__).resolve().parent
