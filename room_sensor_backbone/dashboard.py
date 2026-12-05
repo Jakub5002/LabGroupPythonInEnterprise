@@ -41,9 +41,12 @@ with st.sidebar:
     show_average = st.checkbox("Show moving average", value=True, key="show_average")
     show_trend = st.checkbox("Show linear trend", value=True, key="show_trend")
     temp_unit = st.radio("Temperature unit", ["°C", "°F", "K"], key="temp_unit", horizontal=True)
-    view_mode = st.radio("View", ["Single series", "Station (all metrics)", "Compare stations"],
-                         key="view_mode")
-    chosen_paths, compare_metric, station_paths = [], None, {}
+    view_mode = st.radio(
+        "View",
+        ["Single series", "Station (all metrics)", "Compare stations", "Metric summary"],
+        key="view_mode",
+    )
+    chosen_paths, compare_metric, station_paths, summary_paths, summary_metric = [], None, {}, [], None
     if view_mode == "Station (all metrics)":
         found = find_series_snapshots(path.parent) if path else {}
         stations = sorted({s for s, _ in found})
@@ -58,6 +61,12 @@ with st.sidebar:
             stations = sorted(s for s, m in found if m == compare_metric)
             picked = st.multiselect("Stations", stations, default=stations[:2], key="stations")
             chosen_paths = [found[(s, compare_metric)] for s in picked]
+    if view_mode == "Metric summary":
+        found = find_series_snapshots(path.parent) if path else {}
+        metrics = sorted({m for _, m in found})
+        if metrics:
+            summary_metric = st.selectbox("Metric", metrics, key="summary_metric")
+            summary_paths = [p for (_, m), p in sorted(found.items()) if m == summary_metric]
     if view_mode == "Single series" and path:
         found = find_series_snapshots(path.parent)
         if found:
@@ -244,6 +253,49 @@ def display_station(paths_by_metric):
                 curves.append("Linear trend")
             st.line_chart(columns, x="Time (UTC)", y=curves,
                           y_label=f"{metric} [{unit}]", height=260)
+
+
+@st.fragment(run_every=None if paused else interval)
+def display_summary(paths, metric):
+    """Bar chart and table comparing min, mean, median and max across all sensors."""
+    if not paths:
+        st.info("Choose a live session folder with at least one station.")
+        return
+    snaps = []
+    for p in paths:
+        try:
+            snaps.append(read_converted(p))
+        except (OSError, ValueError) as error:
+            st.warning(f"{p.name}: {error}")
+    if not snaps:
+        return
+
+    unit = snaps[0]["series"]["unit"]
+    st.subheader(f"Summary across all stations · {metric} [{unit}]")
+
+    rows, table_rows = summary_columns(snaps)
+    if not rows:
+        st.info("No measurements recorded yet for this metric.")
+        return
+
+    stat_order = ["Min", "Mean", "Median", "Max"]
+    df = pd.DataFrame(rows)
+    chart = (
+        alt.Chart(df)
+        .mark_bar()
+        .encode(
+            x=alt.X("Station:N", title="Station"),
+            xOffset=alt.XOffset("Stat:N", sort=stat_order),
+            y=alt.Y("Value:Q", title=f"{metric} [{unit}]"),
+            color=alt.Color("Stat:N", title="Statistic", sort=stat_order),
+            tooltip=["Station:N", "Stat:N", alt.Tooltip("Value:Q", format=".3f")],
+        )
+        .properties(height=370)
+    )
+    st.altair_chart(chart, use_container_width=True)
+    st.dataframe(pd.DataFrame(table_rows), use_container_width=True, hide_index=True)
+
+
 def convert_snapshot(snapshot):
     """Return a copy with temperature values shown in the chosen unit."""
     if snapshot["series"]["metric"] != "temperature" or temp_unit == "°C":
@@ -276,9 +328,12 @@ def convert_snapshot(snapshot):
 def read_converted(p):
     return convert_snapshot(read_snapshot(p))
 
+
 if view_mode == "Compare stations":
     display_comparison(chosen_paths, compare_metric)
 elif view_mode == "Station (all metrics)":
     display_station(station_paths)
+elif view_mode == "Metric summary":
+    display_summary(summary_paths, summary_metric)
 else:
     display_snapshot()
