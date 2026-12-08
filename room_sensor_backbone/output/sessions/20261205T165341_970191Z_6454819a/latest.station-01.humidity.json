@@ -1,0 +1,56 @@
+{
+  "series": {
+    "room": "laboratory",
+    "sensor_id": "station-01",
+    "metric": "humidity",
+    "unit": "%"
+  },
+  "points": [
+    {
+      "time": "2026-12-05T16:53:48.977778+00:00",
+      "value": 46.49860845104087
+    },
+    {
+      "time": "2026-12-05T16:53:55.976828+00:00",
+      "value": 45.370275866365716
+    }
+  ],
+  "summary": {
+    "count": 2,
+    "mean": 45.93444215870329,
+    "minimum": 45.370275866365716,
+    "maximum": 46.49860845104087,
+    "median": 45.93444215870329,
+    "sample_sd": 0.7978516220575476
+  },
+  "window_capacity": 60,
+  "calibration_applied": false,
+  "calibration": {
+    "enabled": false,
+    "scale": 1.0,
+    "offset": 0.0
+  },
+  "analysis": {
+    "moving_average_samples": 5,
+    "moving_average": [
+      46.49860845104087,
+      45.93444215870329
+    ],
+    "trend": {
+      "slope_per_minute": -9.67273488266399,
+      "value_at_start": 46.49860845104087,
+      "fitted_values": [
+        46.49860845104087,
+        45.370275866365716
+      ]
+    }
+  },
+  "schema_version": 1,
+  "source_mode": "simulation",
+  "status": "failed",
+  "records_saved": 27,
+  "selected_records": 2,
+  "started_at": "2026-12-05T16:53:41.971900+00:00",
+  "published_at": "2026-12-05T16:53:56.983616+00:00",
+  "expected_interval_seconds": 7.0
+}

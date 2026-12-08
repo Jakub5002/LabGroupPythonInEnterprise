@@ -83,6 +83,26 @@
         "mean": 1024.0,
         "noise_std": 0.5,
         "seed": 49
+      },
+        {
+        "room": "server_room",
+        "sensor_id": "station-05",
+        "metric": "humidity",
+        "interval_seconds": 7.0,
+        "mean": 6.0,
+        "noise_std": 0.5,
+        "seed": 43,
+        "high_threshold": 6.3
+      },
+      {
+        "room": "server_room",
+        "sensor_id": "station-05",
+        "metric": "temperature",
+        "interval_seconds": 7.0,
+        "mean": 19.1,
+        "noise_std": 0.5,
+        "seed": 47,
+        "high_threshold": 19.4
       }
     ]
   },

@@ -1,0 +1,74 @@
+{
+  "series": {
+    "room": "office",
+    "sensor_id": "station-02",
+    "metric": "humidity",
+    "unit": "%"
+  },
+  "points": [
+    {
+      "time": "2026-12-05T16:49:33.626608+00:00",
+      "value": 22.952436392688735
+    },
+    {
+      "time": "2026-12-05T16:49:43.627630+00:00",
+      "value": 23.343867907873044
+    },
+    {
+      "time": "2026-12-05T16:49:53.626455+00:00",
+      "value": 23.237532409119346
+    },
+    {
+      "time": "2026-12-05T16:50:03.632132+00:00",
+      "value": 23.13426113691431
+    },
+    {
+      "time": "2026-12-05T16:50:13.630312+00:00",
+      "value": 23.040157340078228
+    }
+  ],
+  "summary": {
+    "count": 5,
+    "mean": 23.141651037334732,
+    "minimum": 22.952436392688735,
+    "maximum": 23.343867907873044,
+    "median": 23.13426113691431,
+    "sample_sd": 0.15511500825608177
+  },
+  "window_capacity": 60,
+  "calibration_applied": false,
+  "calibration": {
+    "enabled": false,
+    "scale": 1.0,
+    "offset": 0.0
+  },
+  "analysis": {
+    "moving_average_samples": 5,
+    "moving_average": [
+      22.952436392688735,
+      23.14815215028089,
+      23.17794556989371,
+      23.167024461648857,
+      23.141651037334732
+    ],
+    "trend": {
+      "slope_per_minute": -0.020507525824674848,
+      "value_at_start": 23.14848756949125,
+      "fitted_values": [
+        23.14848756949125,
+        23.14506929920895,
+        23.141651779843883,
+        23.13823191851937,
+        23.134814619610207
+      ]
+    }
+  },
+  "schema_version": 1,
+  "source_mode": "simulation",
+  "status": "interrupted",
+  "records_saved": 134,
+  "selected_records": 5,
+  "started_at": "2026-12-05T16:49:23.615973+00:00",
+  "published_at": "2026-12-05T16:50:14.583889+00:00",
+  "expected_interval_seconds": 10.0
+}

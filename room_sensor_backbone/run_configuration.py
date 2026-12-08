@@ -78,8 +78,11 @@ def validate_simulation(config: dict) -> None:
     identities = set()
     for index, sensor in enumerate(sensors):
         label = f"simulation.sensors[{index}]"
-        exact_keys(sensor, {"room", "sensor_id", "metric", "interval_seconds",
-                            "mean", "noise_std", "seed"}, label)
+        sensor_keys = {"room", "sensor_id", "metric", "interval_seconds",
+                            "mean", "noise_std", "seed"}
+        if isinstance(sensor, dict) and "high_threshold" in sensor:
+            sensor_keys.add("high_threshold")
+        exact_keys(sensor, sensor_keys, label)
         for key in ("room", "sensor_id", "metric"):
             nonempty_text(sensor[key], f"{label}.{key}")
             if sensor[key] != sensor[key].strip():
@@ -99,6 +102,8 @@ def validate_simulation(config: dict) -> None:
         if identity in identities:
             raise ValueError(f"Duplicate sensor series: {identity}")
         identities.add(identity)
+        if "high_threshold" in sensor_keys:
+            number(sensor["high_threshold"], f"{label}.high_threshold")
     selected = tuple(config["selection"][k] for k in ("room", "sensor_id", "metric"))
     if selected not in identities:
         raise ValueError("selection must match a configured simulated series.")

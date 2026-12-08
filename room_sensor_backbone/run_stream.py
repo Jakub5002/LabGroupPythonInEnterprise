@@ -24,6 +24,14 @@ def run_simulation(config: dict) -> Path:
     """Run until a count limit or Ctrl+C; archive raw data before processing it."""
     session = create_session(config)
     raw_path = session / "raw.jsonl"
+
+    alert_logger = logging.getLogger("alert")
+    alert_logger.propagate = False
+    alert_handler = logging.FileHandler(session / "alert.log", encoding="utf-8")
+    alert_handler.setFormatter(logging.Formatter("%(levelname)s | %(message)s"))
+    alert_logger.setLevel(logging.WARNING)
+    alert_logger.addHandler(alert_handler)
+
     LOGGER.info("Recording session: %s", session)
     print(f"Session: {session}", flush=True)
     print("First reading arrives after its configured interval. Stop with Ctrl+C.", flush=True)
@@ -48,6 +56,10 @@ def run_simulation(config: dict) -> Path:
     NO_CAL = {"enabled": False, "scale": 1.0, "offset": 0.0}
     intervals = {(s["room"], s["sensor_id"], s["metric"]): s["interval_seconds"]
                  for s in config["simulation"]["sensors"]}
+
+    key_threshold_map = {(sensor["room"],sensor["sensor_id"],sensor["metric"]) : 
+                         sensor["high_threshold"] if "high_threshold" in sensor else None 
+                         for sensor in config["simulation"]["sensors"]}
 
     def publish_series(key):
         """Osobny latest.<stacja>.<metryka>.json w tym samym formacie co latest.json."""
@@ -93,6 +105,14 @@ def run_simulation(config: dict) -> Path:
                     row = calibrate_reading(raw, cal["scale"], cal["offset"]) if cal["enabled"] else raw
                     all_series.add(row)
                     publish_series(key)
+                    threshold = key_threshold_map.get(key)
+                    if threshold is not None and raw["value"] > threshold:
+                        alert_logger.warning(
+                                "measurement_time=%s | room=%s | station=%s | metric=%s | " 
+                                "value=%.3f %s | threshold=%.3f %s",
+                                raw["time"], raw["room"], raw["sensor_id"], raw["metric"], 
+                                raw["value"], raw["unit"], threshold, raw["unit"],
+                            )
                     # DEBUG is optional; raw.jsonl is the data, not this text log.
                     LOGGER.debug("Recorded %s / %s / %s", raw["room"],
                                  raw["sensor_id"], raw["metric"])
@@ -120,6 +140,8 @@ def run_simulation(config: dict) -> Path:
         metadata["error"] = f"{type(error).__name__}: {error}"
         raise  # A storage/processing error must produce a non-zero exit status.
     finally:
+        alert_logger.removeHandler(alert_handler)
+        alert_handler.close()
         source.close()
         metadata.update(status=status, records_saved=count, selected_records=selected_count,
                         finished_at=datetime.now(timezone.utc).isoformat(),
